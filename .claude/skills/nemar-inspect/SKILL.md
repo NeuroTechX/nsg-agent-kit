@@ -1,6 +1,6 @@
 ---
 name: nemar-inspect
-description: Inspect a specific NEMAR/OpenNeuro dataset (subjects, sessions, BIDS tasks, modalities, size, README, license) before committing an NSG job to it. Use after nemar-search and BEFORE writing any analysis code.
+description: Inspect a specific NEMAR dataset by ds/on/nm id (subjects, sessions, BIDS tasks, modalities, size, channels, sampling rate, recording durations, events files, README, license) before committing an NSG job to it. Use after nemar-search and BEFORE writing any analysis code.
 ---
 
 # Skill: inspect a NEMAR dataset before using it
@@ -17,12 +17,19 @@ that was discoverable in minutes rather than after writing the pipeline.
 ## Use
 
 ```bash
-python scripts/nemar_inspect.py ds002718
-python scripts/nemar_inspect.py ds002718 --files      # snapshot file tree
+python scripts/nemar_inspect.py ds002718          # OpenNeuro id (NEMAR calls it on002718)
+python scripts/nemar_inspect.py nm000245          # NEMAR-native dataset
+python scripts/nemar_inspect.py ds002718 --files  # release manifest: file types, events.tsv count, largest files
 ```
 
-Reports name, license, authors, modalities, subject/session counts, file count and size, **BIDS task
-labels**, the README, and the exact `$NEMARPATH` expression to use in a job.
+Reads NEMAR's public API (`api.nemar.org`, `data.nemar.org`; no key). Reports name, license, DOI,
+authors, modalities, subject/session counts, file count and size, **BIDS task labels**, recording
+count and durations, channel count, sampling and line frequency, reference, HED, the README, and the
+exact `$NEMARPATH` expression to use in a job — or says the path is unverified (`nm` datasets).
+`--files` prints a URL for one `events.tsv` so you can read the real `trial_type` values now.
+
+NEMAR's `zarr.nemar.org` streaming copy is 16-bit and rate-capped (EEG at 250 Hz): use it to look,
+never as the input to a result.
 
 ## Checklist before writing the job
 

@@ -4,6 +4,11 @@
 
 - `NEMARPATH` = **`/expanse/projects/nemar/openneuro/`**, present in the `PYTORCH_PY_EXPANSE` tool.
 - **552 OpenNeuro `ds######` datasets** (2026-09-22; 547 in July) are mounted there — reachable with zero download.
+- NEMAR's catalog is now larger than that mirror: `api.nemar.org` listed **994 public datasets** on 2026-12-05,
+  about half `on######` (OpenNeuro imports; `source_id` is the `ds` id) and half `nm######` (deposited at NEMAR,
+  not on OpenNeuro). Whether `nm` datasets, or OpenNeuro imports newer than the 552, are on Expanse disk is
+  **unverified** — it needs one small inventory job (blocked while the NSG-R certificate is expired).
+  `scripts/nemar_search.py` / `nemar_inspect.py` query NEMAR's API and mark which hits have a known `$NEMARPATH`.
 - The mirror is a **DataLad / git-annex** checkout: actual file content lives in
   `.git/annex/objects/…` and is **materialized on Expanse** (real sizes, e.g. 11–316 MB `.fif`).
   BIDS paths (`sub-01/eeg/sub-01_..._eeg.fif`) are **symlinks** into the annex store.

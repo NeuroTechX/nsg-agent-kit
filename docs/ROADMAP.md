@@ -71,6 +71,37 @@ longer.
 - **JAX** ✅ `jax 0.10.2` GPU-native (`cuda:0`, backend=gpu) via the same pattern → **neurojax can run on NSG**.
 - **M2 cell** ✅ (pipeline) EEGNet on real NEMAR EEG (ds002718, 650 trials) → bal-acc 0.975 vs chance 0.769 on the V100. Contrast auto-picked, not yet curated — see caveat in the table.
 
+### A third substrate: `nemar compute` (NEMAR's own gateway; built, not open — checked 2026-12-05)
+
+NEMAR is building its own route onto Expanse (`nemarOrg/nemar-cli`, ADR 0118/0121;
+[status page](https://docs.nemar.org/compute/status.md)): jobs go through a NEMAR tenant on Tapis
+rather than NSG-R, on compute time the NSG team shares with NEMAR, "following the same limits as
+NSG" ([Compute Terms](https://docs.nemar.org/policies/compute-terms.md)). As of 2026-12-01 the
+`nemar compute` commands are "released and switched off"; only NEMAR's own pipelines run, on lab
+workstations. Access will need ORCID sign-in, a complete profile, a purpose statement and an admin
+grant; no ACCESS or Expanse account. Non-profit research and education only; people in or
+affiliated with China (incl. Hong Kong, Macau), Cuba, Iran, North Korea and Russia are excluded.
+
+How a kit shard would map onto a NEMAR job
+([job environment](https://docs.nemar.org/cli/guides/compute-job-environment.md)):
+
+| Kit today (NSG-R) | `nemar compute submit` |
+|---|---|
+| zip with `<subdir>/run.py`, `vparam.*` for runtime/GPUs/memory | folder or script; a `# /// nemar` comment block (`cores`, `memory`, `time`, `gpus`, `datasets`, `partition`) |
+| `$NEMARPATH/ds######` (OpenNeuro mirror) | `--dataset <id>@<version>` staged read-only at `/data/<id>` (`on`/`nm` ids, up to 20) |
+| everything in the job dir comes back as `output.tar.gz` | only regular files under `$NEMAR_OUT` (`/work/outputs`); 5,000 files / 20 GiB; kept 30 days |
+| 48 h max; NSG's own queue in front of Slurm | 48 h max on `gpu-shared`; per-person SU pool with a hold before submit |
+| `pip --target` at job start, HF download once then offline | network access from the job is "not promised yet" — plan to vendor wheels and weights, or ship a container image |
+| NSG password + app key on every call | named NEMAR API key (`NEMAR_API_KEY`); credentials never enter the container |
+
+Milestone **M-NC** (gate RED until compute opens): the bench1 59-cell shard, unchanged apart from
+the header and `$NEMAR_OUT`, runs through `nemar compute submit` and passes
+`probes/tests/test_oeb_shard_contract.py`. Until then: (a) keep `run.py` free of NSG-only
+assumptions (results dir from an env var, no reliance on network after prefetch); (b) try
+`nemar-launch-local` from `nemarOrg/nemar-process` on our own Linux box to exercise the job format.
+What decides between the two gateways later is measured, not assumed: queue wait, GPU type
+visible to the job, whether pip/HF are reachable, and behaviour at the time limit.
+
 ## Immediate next steps
 
 1. **M2 — one real scored cell:** attach a model to the NEMAR EEG already loading in `nemar_load`
